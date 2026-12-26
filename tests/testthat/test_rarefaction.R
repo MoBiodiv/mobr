@@ -105,3 +105,13 @@ test_that("mobr rarefaction function values are equivalent to true/accepted valu
   expect_equal(rarefaction_values[6,1], 7)
 
 })
+
+test_that("density scales the rarefaction effort only once", {
+  # A density ratio of 0.5 converts effort 1 to a draw of two individuals.
+  # Of the six possible pairs, four contain both species and two contain one.
+  x = c(2, 2)
+  for (method in c("IBR", "nsSBR")) {
+    rich = rarefaction(x, method, effort = 1, dens_ratio = 0.5)
+    expect_equal(unname(rich), 5 / 3)
+  }
+})

@@ -590,7 +590,7 @@ rarefaction = function(x, method, effort = NULL, coords = NULL, latlong = NULL,
                       std_dev[i] = sqrt(max(V, 0))
                     }  
                 } else {
-                    p[i, ] = ifelse(n - x < effort[i] / dens_ratio, 0, 
+                    p[i, ] = ifelse(n - x < effort[i], 0,
                                     exp(suppressWarnings(lgamma(n - x + 1)) -
                                         suppressWarnings(lgamma(n - x - effort[i] + 1)) +
                                          ldiv[i]))
