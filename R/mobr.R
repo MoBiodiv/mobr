@@ -422,8 +422,11 @@ rarefaction = function(x, method, effort = NULL, coords = NULL, latlong = NULL,
             x = (x > 0) * 1             
             # all sites are counted as samples even empty ones
             n = nrow(x) 
-            if (method == 'SBR')
+            if (method == 'SBR') {
+                if (sd)
+                    incidence = x
                 x = colSums(x)
+            }
         }
     } else if (!is.null(spat_algo))
         warning("Setting spat_algo to a non-NULL value only has consequences when method = sSBR or method = spexSBR")
@@ -554,6 +557,11 @@ rarefaction = function(x, method, effort = NULL, coords = NULL, latlong = NULL,
             out = kNCN_average(x=x, coords=coords, latlong=latlong)[effort]
     } 
     else { # if method == IBR | method == nsSBR
+        if (method == 'SBR' && sd && dens_ratio == 1 && any(effort <= n)) {
+            # Species can share a plot. Count plots where both are absent
+            # for the same species retained below.
+            joint_absence = crossprod(1 - incidence[, x > 0, drop = FALSE])
+        }
         # drop species with no observations  
         x = x[x > 0] 
         S = length(x)
@@ -580,7 +588,7 @@ rarefaction = function(x, method, effort = NULL, coords = NULL, latlong = NULL,
                       # compute the std dev using Heck 1978 Eq. 2
                       # code adapted from vegan::rarefy by Jari Oksanen
                       V = sum(p[i, ] * (1 - p[i, ]))
-                      Jxx = n - outer(x, x, "+")
+                      Jxx = if (method == 'SBR') joint_absence else n - outer(x, x, "+")
                       ind = lower.tri(Jxx)
                       Jxx = Jxx[ind]
                       V = V + 2 * sum(ifelse(Jxx < effort[i], 0, 
